@@ -1,0 +1,7 @@
+[
+  { "label": "idf: clean", "command": "idf.py fullclean", "hide": "on_success" },
+  { "label": "idf: build", "command": "idf.py build", "hide": "on_success" },
+  { "label": "idf: build & flash", "command": "idf.py build flash", "hide": "on_success" },
+  { "label": "idf: flash & monitor", "command": "idf.py flash monitor" },
+  { "label": "idf: menuconfig", "command": "idf.py menuconfig", "hide": "on_success" }
+]
