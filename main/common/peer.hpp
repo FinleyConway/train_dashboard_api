@@ -1,6 +1,8 @@
 #pragma once
 
+#include <span>
 #include <array>
+#include <cstdint>
 #include <cstring>
 #include <optional>
 
@@ -43,9 +45,10 @@ namespace train {
         peer& operator=(peer&&) = default;
         
     public:
-        template<typename Message>
-        bool send_message(const Message& message) {
-            esp_err_t err = esp_now_send(m_mac.data(), nullptr, 0);
+        static constexpr mac_addr broadcast_mac = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
+        
+        bool send_message(std::span<uint8_t> payload) {
+            esp_err_t err = esp_now_send(m_mac.data(), payload.data(), payload.size());
             if (err != ESP_OK) {
                 ESP_LOGE(c_tag, "send failed: %s", esp_err_to_name(err));
                 return false;
@@ -70,9 +73,7 @@ namespace train {
         }
 
     private:
-        peer(const mac_addr& mac_addr) :
-            m_mac(mac_addr)
-        {
+        explicit peer(const mac_addr& mac_addr) : m_mac(mac_addr) {
         }
         
     private:
