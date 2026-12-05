@@ -7,9 +7,9 @@
 
 #include <esp_now.h> // annoying to include?
 
-#include "common/messages/reader.hpp"
-#include "common/messages/writer.hpp"
-#include "common/messages/registry_types.hpp"
+#include "common/messages/serialiser/writer.hpp"
+#include "common/messages/serialiser/reader.hpp"
+#include "common/messages/types//registry_types.hpp"
 
 namespace train {
     // check if message_list was given to message_registry
@@ -43,7 +43,7 @@ namespace train {
             writer.write(list::template index<Message>());
 
             // try serialising payload
-            if (Message::serialise(writer, message)) {
+            if (serialise_message(writer, message)) {
                 // return payload if no issues occurred
                 return payload;
             }
@@ -58,7 +58,9 @@ namespace train {
 
             // offset span to get the message since we wrote id to front 
             // and then try to return an protential message
-            return Message::deserialise(reader(payload.subspan(sizeof(message_id))));
+            return deserialise_message<Message>(
+                reader(payload.subspan(sizeof(message_id))
+            ));
         }
         
         template<message_type Message>
@@ -66,6 +68,27 @@ namespace train {
             static_assert(list::template contains<Message>(), "message not inside list");
                 
             return sizeof(message_id) + Message::payload_size();
+        }
+
+    private:
+        template<message_type Message>
+        static bool serialise_message(writer& w, const Message& m) {
+            if constexpr (serialisable_message<Message>) { 
+                return Message::serialise(w, m);
+            }
+            else {                                         
+                return !w.error();   // nothing to write
+            }
+        }
+    
+        template<message_type Message>
+        static std::optional<Message> deserialise_message(reader& r) {
+            if constexpr (serialisable_message<Message>) { 
+                return Message::deserialise(r);
+            }
+            else {                                     
+                return r.error() ? std::nullopt : Message{};
+            }
         }
     };
 }
