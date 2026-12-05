@@ -8,8 +8,8 @@
 #include <algorithm>
 #include <type_traits>
 
-#include "common/messages/reader.hpp"
-#include "common/messages/writer.hpp"
+#include "common/messages/serialiser/reader.hpp"
+#include "common/messages/serialiser/writer.hpp"
 
 namespace train {
     template<typename Message>
