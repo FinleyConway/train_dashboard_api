@@ -1,20 +1,23 @@
 #pragma once
 
-#include <span>
 #include <limits>
 #include <cstdint>
 #include <cstddef>
 #include <concepts>
+#include <optional>
 #include <algorithm>
 #include <type_traits>
+
+#include "common/messages/reader.hpp"
+#include "common/messages/writer.hpp"
 
 namespace train {
     template<typename Message>
     concept message_type = 
-    requires(std::span<uint8_t> out, std::span<const uint8_t> in, const Message& obj) {
-        { Message::serialise(out, obj) } -> std::same_as<void>;
-        { Message::deserialise(in)     } -> std::same_as<Message>;
-        { Message::payload_size()      } -> std::same_as<size_t>;
+    requires(writer writer, reader reader, const Message& message) {
+        { Message::serialise(writer, message) } -> std::same_as<bool>;
+        { Message::deserialise(reader)        } -> std::same_as<std::optional<Message>>;
+        { Message::payload_size()             } -> std::same_as<size_t>;
     
         // payload_size() must be usable at compile time
         typename std::integral_constant<size_t, Message::payload_size()>;

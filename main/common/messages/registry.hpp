@@ -3,7 +3,10 @@
 #include <span>
 #include <cstdint>
 #include <cstring>
+#include <optional>
 
+#include "common/messages/reader.hpp"
+#include "common/messages/writer.hpp"
 #include "common/messages/registry_types.hpp"
 
 namespace train {
@@ -25,31 +28,31 @@ namespace train {
         
     public:
         template<message_type Message>
-        constexpr payload_view create_message(Message&& data) const {
+        constexpr std::optional<payload> create_message(const Message& message) const {
             static_assert(list::template contains<Message>(), "message not inside list");
 
             // set up payload
             payload payload{};
-            payload_view view(payload.data(), payload.size());
-
+            writer writer({ payload.data(), payload.size() });
+            
             // write message id to front
-            constexpr message_id id = list::template index<Message>();
-            std::memcpy(view.data(), &id, sizeof(id)); 
+            writer.write(list::template index<Message>());
 
-            // offset message id to just give serialiser the actual object
-            auto payload_view = view.subspan(sizeof(id));
-            // serialise payload
-            Message::serialise(payload_view, data);
+            // try serialising payload
+            if (Message::serialise(writer, message)) {
+                // return payload if no issues occurred
+                return payload;
+            }
 
-            // return bytes for sending
-            return payload;
+            // failed to create payload
+            return std::nullopt;
         }
 
         template<message_type Message>
-        constexpr Message get_message(payload_view payload) const {
+        constexpr std::optional<Message> get_message(payload_view payload) const {
             static_assert(list::template contains<Message>(), "message not inside list");
             
-            return Message::deserialise(payload);
+            return Message::deserialise(reader(payload));
         }
         
         template<message_type Message>
