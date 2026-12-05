@@ -6,8 +6,8 @@ namespace train {
     // every state needs on_enter() and on_exit().
     template<typename State>
     concept state_type = requires (State& t) {
-        { t.on_enter()   } -> std::same_as<void>;
-        { t.on_exit() } -> std::same_as<void>;
+        { t.on_enter() } -> std::same_as<void>;
+        { t.on_exit() }  -> std::same_as<void>;
     };
      
     // a state can optionally declare a parent with "using super = ParentState;"
