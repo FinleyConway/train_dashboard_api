@@ -19,17 +19,17 @@ namespace train {
                 m_ok = false;
 
                 return;
-            } 
+            }
 
             // copy the value into the view and offset to the next value
             std::memcpy(m_data.data(), &value, sizeof(T));
-            m_data = m_data.subspan(sizeof(T)); 
+            m_data = m_data.subspan(sizeof(T));
         }
 
         bool error() const {
-            return !m_ok || !m_data.empty(); 
+            return !m_ok || !m_data.empty();
         }
-        
+
     private:
         std::span<uint8_t> m_data;
         bool m_ok = true;

@@ -1,14 +1,14 @@
 #include <esp_log.h>
 
-#include "common/messages/registry.hpp"
+#include "common/messages/message_registry.hpp"
 
 struct test {
-    int8_t level = 0;
+    int8_t level;
     
     static bool serialise(train::writer writer, const test& test) {
         writer.write(test.level);
         
-        return writer.error();
+        return !writer.error();
     }
 
     static std::optional<test> deserialise(train::reader reader) {
@@ -31,22 +31,18 @@ using messages = train::message_list<test>;
 extern "C" void app_main(void) {
     train::message_registry<messages> registry;
 
-    auto payload_opt = registry.create_message(test {
+    test t {
         .level = 69
-    });
+    };
+    
+    if (auto payload = registry.create_message(t)) {
+        ESP_LOGI("registry", "sending message");
 
-    if (auto payload = payload_opt.value(); !payload_opt) {
-        // send payload
-         ESP_LOGI("registry", "sending message");
-        
-        auto message_opt = registry.get_message<test>(payload);
-
-        if (auto message = message_opt.value(); !message_opt) {
-            ESP_LOGI("registry", "value: %d", message.level);
+        if (auto message = registry.get_message<test>(*payload)) {
+            ESP_LOGI("registry", "value: %d", (unsigned)message->level);
         }
     }
     else {
-        // error trying to write message
         ESP_LOGE("registry", "failed to write message");
     }
     
