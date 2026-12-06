@@ -18,7 +18,7 @@ namespace train {
     public:
         void on_enter() {
             m_broadcast = peer::create(peer::broadcast_mac);
-            
+
             if (!m_broadcast) {
                 ESP_LOGE(c_tag, "failed to create broadcast peer");
                 return;   // might transition to an error state
@@ -37,10 +37,10 @@ namespace train {
 
         void on_exit() {
             if (m_handle != nullptr) {
-                xTaskNotifyGive(m_handle);                
+                xTaskNotifyGive(m_handle);
                 xSemaphoreTake(m_done, portMAX_DELAY);
                 vSemaphoreDelete(m_done);
-                
+
                 m_handle = nullptr;
             }
         }
@@ -52,11 +52,11 @@ namespace train {
             while (true) {
                 if (auto message = m_registry.create_message(discover{})) {
                     m_broadcast->send_message(*message);
-                } 
+                }
                 else {
                     ESP_LOGE(c_tag, "failed to build discover message");
                 }
-    
+
                 // sleep until the next broadcast, or until on_exit() notifies it
                 const uint32_t jitter_ms = esp_random() % 500;
                 if (ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(2000 + jitter_ms)) > 0) break;
@@ -65,10 +65,10 @@ namespace train {
             xSemaphoreGive(m_done);
             vTaskDelete(nullptr);
         }
-        
+
     private:
         static constexpr const char* c_tag = "discovery";
-        
+
         std::optional<peer> m_broadcast;
         message_registry<messages> m_registry;
         TaskHandle_t m_handle = nullptr;

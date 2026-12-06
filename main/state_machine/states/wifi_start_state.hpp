@@ -2,42 +2,37 @@
 
 #include <esp_log.h>
 #include <esp_now.h>
-#include <esp_wifi.h>
-#include <nvs_flash.h>
+
+#include "state_machine/machine_context.hpp"
 
 namespace train {
     class wifi_start_state {
     public:
+        wifi_start_state(machine_contxt& ctx) :
+            //m_machine(machine),
+            m_ctx(ctx)
+        {
+        }
+
+    public:
         void on_enter() {
-            wifi_init();
-    
+            m_ctx.wifi.init({
+                .mode = wifi_mode::esp_now
+            });
+
             ESP_ERROR_CHECK(esp_now_init());
             //ESP_ERROR_CHECK(esp_now_register_send_cb(on_sent_train));
             //ESP_ERROR_CHECK(esp_now_register_recv_cb(on_recv_train));
         }
 
-        void on_exit() {}
+        void on_exit() {
+            // unregister discover/ack reading
+            ESP_ERROR_CHECK(esp_now_unregister_recv_cb());
+            ESP_ERROR_CHECK(esp_now_unregister_send_cb());
+        }
 
     private:
-        static constexpr uint8_t wifi_channel = 1;
-        
-        void wifi_init() {
-            esp_err_t ret = nvs_flash_init();
-            
-            if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-                ESP_ERROR_CHECK(nvs_flash_erase());
-                ESP_ERROR_CHECK(nvs_flash_init());
-            }
-            
-            ESP_ERROR_CHECK(esp_netif_init());
-            ESP_ERROR_CHECK(esp_event_loop_create_default());
-            
-            wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
-            ESP_ERROR_CHECK(esp_wifi_init(&cfg));
-            ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
-            ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
-            ESP_ERROR_CHECK(esp_wifi_start());
-            ESP_ERROR_CHECK(esp_wifi_set_channel(wifi_channel, WIFI_SECOND_CHAN_NONE));
-        }
+        //train_machine& m_machine;
+        machine_contxt& m_ctx;
     };
 }
