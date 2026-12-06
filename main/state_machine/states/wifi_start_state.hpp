@@ -3,6 +3,7 @@
 #include <esp_log.h>
 #include <esp_now.h>
 
+#include "common/transport.hpp"
 #include "state_machine/machine_context.hpp"
 
 namespace train {
@@ -20,19 +21,28 @@ namespace train {
                 .mode = wifi_mode::esp_now
             });
 
-            ESP_ERROR_CHECK(esp_now_init());
-            //ESP_ERROR_CHECK(esp_now_register_send_cb(on_sent_train));
-            //ESP_ERROR_CHECK(esp_now_register_recv_cb(on_recv_train));
+            m_transport.start();
+
+            // create a broadcast peer to find hub
+            m_broadcast = m_transport.add_peer(peer::broadcast_mac);
+            if (!m_broadcast.has_value()) {
+                ESP_LOGE(c_tag, "failed to register broadcast peer");
+
+                // maybe transition to a error state?
+            }
         }
 
         void on_exit() {
-            // unregister discover/ack reading
-            ESP_ERROR_CHECK(esp_now_unregister_recv_cb());
-            ESP_ERROR_CHECK(esp_now_unregister_send_cb());
+            m_transport.stop();
         }
 
     private:
+        static constexpr const char* c_tag = "wifi_start";
+        
         //train_machine& m_machine;
         machine_contxt& m_ctx;
+
+        transport m_transport;
+        std::optional<peer> m_broadcast;
     };
 }
