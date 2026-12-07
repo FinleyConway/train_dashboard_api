@@ -10,8 +10,8 @@ namespace train {
     class discovery_state {
     public:
         discovery_state(machine_contxt& ctx) :
-            //m_machine(machine),
-            m_ctx(ctx)
+        //m_machine(machine),
+        m_ctx(ctx)
         {
         }
 
@@ -31,6 +31,7 @@ namespace train {
                 // maybe transition to a error state?
             }
 
+            
             // maybe have transport allow to have continuous messages
             // handled inside class?
         }

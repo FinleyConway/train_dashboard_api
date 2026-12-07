@@ -1,6 +1,7 @@
 #pragma once
 
 #include <span>
+#include <array>
 #include <cstdint>
 #include <cstring>
 #include <optional>
@@ -20,25 +21,25 @@ namespace train {
     // make it so message_registry can provide a list of messages
     template<is_message_list List>
     class message_registry;
-    
+
     template<message_type... Messages>
     class message_registry<message_list<Messages...>> {
     public:
         using list = message_list<Messages...>;
         using payload = std::array<uint8_t, list::max_payload()>;
-        using payload_view = std::span<uint8_t, list::max_payload()>;
+        using payload_view = std::span<const uint8_t, list::max_payload()>;
 
         static_assert(list::max_payload() + 1 <= ESP_NOW_MAX_DATA_LEN, "message too large for ESP-NOW");
         
     public:
         template<message_type Message>
-        constexpr std::optional<payload> create_message(const Message& message) const {
+        static constexpr std::optional<payload> create_message(const Message& message) {
             static_assert(list::template contains<Message>(), "message not inside list");
 
             // set up payload
             payload payload{};
             writer writer({ payload.data(), payload.size() });
-            
+
             // write message id to front
             writer.write(list::template index<Message>());
 
@@ -52,43 +53,83 @@ namespace train {
             return std::nullopt;
         }
 
-        template<message_type Message>
-        constexpr std::optional<Message> get_message(payload_view payload) const {
+        static constexpr std::optional<message_id> get_message_id(payload_view payload) {
+            reader reader(payload);
+            auto id = reader.read<message_id>();
+
+            if (!reader.error()) {
+                return id;
+            }
+            
+            return std::nullopt;
+        }
+
+        bool dispatch(message_id id, payload_view payload) const {
+            if (id >= m_callbacks.size()) return false;
+
+            const auto& callback = m_callbacks[id];
+
+            if (callback.invoke == nullptr) return false; // nothing to call
+            if (payload.size() < sizeof(message_id)) return false; // no message id
+            if (payload.size() - sizeof(message_id) != callback.size) return false; // byte mismatch
+
+            callback.invoke(
+                payload_view { payload.data() + sizeof(message_id), callback.size },
+                callback.ctx
+            );
+
+            return true;
+        }
+        
+        template<message_type Message, auto Fn>
+        void register_callback(void* args = nullptr) {
             static_assert(list::template contains<Message>(), "message not inside list");
 
-            // offset span to get the message since we wrote id to front 
-            // and then try to return an protential message
-            return deserialise_message<Message>(
-                reader(payload.subspan(sizeof(message_id))
-            ));
+            auto& callback = m_callbacks[list::template index<Message>()];
+            callback.size = Message::payload_size();
+            callback.ctx = args;
+            callback.invoke = [](payload_view view, void* ctx) {
+                auto msg = deserialise_message<Message>(reader(view));
+                Fn(msg, ctx);
+            };
         }
         
         template<message_type Message>
-        constexpr size_t packet_size() {
+        static constexpr size_t packet_size() {
             static_assert(list::template contains<Message>(), "message not inside list");
-                
+
             return sizeof(message_id) + Message::payload_size();
         }
 
     private:
         template<message_type Message>
-        static bool serialise_message(writer& w, const Message& m) {
-            if constexpr (serialisable_message<Message>) { 
+        static constexpr bool serialise_message(writer& w, const Message& m) {
+            if constexpr (serialisable_message<Message>) {
                 return Message::serialise(w, m);
             }
-            else {                                         
+            else {
                 return !w.error();   // nothing to write
             }
         }
-    
+
         template<message_type Message>
-        static std::optional<Message> deserialise_message(reader& r) {
-            if constexpr (serialisable_message<Message>) { 
+        static constexpr std::optional<Message> deserialise_message(reader& r) {
+            if constexpr (serialisable_message<Message>) {
                 return Message::deserialise(r);
             }
-            else {                                     
+            else {
                 return r.error() ? std::nullopt : Message{};
             }
         }
+
+    private:
+        struct callback {
+            void (*invoke)(payload_view, void*) = nullptr;
+            void* ctx = nullptr;
+            size_t size = 0;
+        };
+        
+    private:
+        std::array<callback, list::size> m_callbacks;
     };
 }
