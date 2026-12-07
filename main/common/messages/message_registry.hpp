@@ -86,11 +86,12 @@ namespace train {
             static_assert(list::template contains<Message>(), "message not inside list");
 
             auto& callback = m_callbacks[list::template index<Message>()];
-            callback.size = Message::payload_size();
+            callback.size = list::template payload_size_of<Message>();
             callback.ctx = args;
             callback.invoke = [](payload_view view, void* ctx) {
-                auto msg = deserialise_message<Message>(reader(view));
-                Fn(msg, ctx);
+                if (auto msg = deserialise_message<Message>(reader(view))) {
+                    Fn(*msg, ctx);
+                }
             };
         }
         
@@ -98,12 +99,12 @@ namespace train {
         static constexpr size_t packet_size() {
             static_assert(list::template contains<Message>(), "message not inside list");
 
-            return sizeof(message_id) + Message::payload_size();
+            return sizeof(message_id) + list::template payload_size_of<Message>();
         }
 
     private:
         template<message_type Message>
-        static constexpr bool serialise_message(writer& w, const Message& m) {
+        static constexpr bool serialise_message(writer w, const Message& m) {
             if constexpr (serialisable_message<Message>) {
                 return Message::serialise(w, m);
             }
@@ -113,12 +114,12 @@ namespace train {
         }
 
         template<message_type Message>
-        static constexpr std::optional<Message> deserialise_message(reader& r) {
+        static constexpr std::optional<Message> deserialise_message(reader r) {
             if constexpr (serialisable_message<Message>) {
                 return Message::deserialise(r);
             }
             else {
-                return r.error() ? std::nullopt : Message{};
+                return r.error() ? std::nullopt : std::optional<Message>{};
             }
         }
 

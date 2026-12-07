@@ -39,6 +39,10 @@ namespace train {
             // handled inside class?
         }
 
+        void update() {
+            ESP_LOGI(c_tag, "updating!");
+        }
+        
         void on_exit() {
             m_transport.stop();
         }

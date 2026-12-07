@@ -23,7 +23,7 @@ namespace train {
         using stored_context = std::conditional_t<has_context, Context, no_context>;
         using state_variant = to_variant_t<States>;
         using super_variant = to_variant_t<supers_of_t<States>>;
-        using transition_cb = void(*)(void*);
+        using transition_cb = void(*)();
     
     public:
         machine() requires (!has_context) {}
@@ -43,9 +43,8 @@ namespace train {
         machine& operator=(machine&&) = default;
     
     public:
-        void on_transition_cb(transition_cb cb, void* args) {
+        void on_transition_cb(transition_cb cb) {
             m_callback = cb;
-            m_callback_arg = args;
         }
         
         template<typename State, typename... Args> requires (contains_v<States, State>)
@@ -75,7 +74,7 @@ namespace train {
             visit_current(m_state, [](auto& s) { s.on_enter(); });  
 
             if (m_callback != nullptr) {
-                m_callback(m_callback_arg);
+                m_callback();
             }
         }
 
@@ -86,6 +85,10 @@ namespace train {
             }
         }
 
+        bool current_state_has_update() const { return current_has_update(m_state); }
+        
+        bool current_super_has_update() const { return current_has_update(m_super); }
+        
         bool has_state() const { return m_state.index() != 0; }
     
         template<typename State> requires (contains_v<States, State>)
@@ -114,10 +117,21 @@ namespace train {
         }
     
     private:
+        template<typename Variant>
+        static bool current_has_update(const Variant& v) {
+            bool result = false;
+            
+            visit_current(v, [&](const auto& s) {
+                result = has_update_v<std::remove_cvref_t<decltype(s)>>;
+            });
+            
+            return result;
+        }
+        
         template<typename State>
-            static void call_update(State& s) {
-                if constexpr (has_update_v<State>) s.update();
-            }
+        static void call_update(State& s) {
+            if constexpr (has_update_v<State>) s.update();
+        }
         
         template<typename State, typename Variant, typename... Args>
         constexpr void emplace_into(Variant& v, Args&&... args) {
@@ -148,7 +162,7 @@ namespace train {
         }
     
         template<typename Variant, typename Fn>
-        constexpr bool visit_current(Variant& v, Fn&& fn) {
+        static constexpr bool visit_current(Variant& v, Fn&& fn) {
             constexpr size_t size = std::variant_size_v<std::remove_const_t<Variant>> - 1;
         
             return [&]<std::size_t... Is>(std::index_sequence<Is...>) {
@@ -165,6 +179,5 @@ namespace train {
         state_variant m_state{}; // starts as std::monostate
         super_variant m_super{}; 
         transition_cb m_callback = nullptr;
-        void* m_callback_arg = nullptr;
     };
 }

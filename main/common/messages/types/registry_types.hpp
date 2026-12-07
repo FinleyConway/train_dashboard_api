@@ -66,7 +66,6 @@ namespace train {
             return max + sizeof(message_id);
         }
 
-    private:
         template<message_type Message>
         static consteval size_t payload_size_of() {
             if constexpr (serialisable_message<Message>) {

@@ -96,7 +96,7 @@ namespace train {
                 return false;
             }
 
-            constexpr auto payload = m_registry.create_message(message);
+            const auto payload = m_registry.create_message(message);
             if (!payload.has_value()) {
                 ESP_LOGW(c_tag, "failed to create message");
 
