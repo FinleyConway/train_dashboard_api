@@ -121,7 +121,7 @@ namespace train {
         void on_receive_message(void* args) {
             m_registry.register_callback<Message, Fn>(args);
         }
-        
+
     private:
         static void task_entry(void* arg) { static_cast<transport*>(arg)->run(); }
 
@@ -162,13 +162,6 @@ namespace train {
             transport* self = s_instance.load();
             if (self == nullptr) return;
 
-            ESP_LOGI(
-                c_tag,
-                "unicast to " MACSTR ": %s",
-                MAC2STR(info->des_addr),
-                status == ESP_NOW_SEND_SUCCESS ? "ACKed" : "no ACK"
-            );
-
             xSemaphoreGive(self->m_send_done);
         }
 
@@ -188,7 +181,7 @@ namespace train {
             // issue with this is message callback must be short as this is within the wifi stack
             if (!self->m_registry.dispatch(*id, payload)) {
                 ESP_LOGW(
-                    c_tag, 
+                    c_tag,
                     "failed to dispatch message, either recieved bad message or callback is not registered!"
                 );
             }
