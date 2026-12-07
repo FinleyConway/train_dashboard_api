@@ -39,6 +39,20 @@ namespace train {
     template<typename... Ss>
     inline constexpr bool supers_registered_v<state_list<Ss...>> =
         ((std::is_void_v<super_of_t<Ss>> || contains_v<state_list<Ss...>, super_of_t<Ss>>) && ...);
+
+    // does state have update
+    template<typename List>
+    inline constexpr bool any_update_v = false;
+     
+    template<typename... Ss>
+    inline constexpr bool any_update_v<state_list<Ss...>> = (has_update_v<Ss> || ...);
+     
+    template<typename List>
+    inline constexpr bool updates_valid_v = false;
+     
+    template<typename... Ss>
+    inline constexpr bool updates_valid_v<state_list<Ss...>> =
+        ((!declares_update<Ss> || has_update<Ss>) && ...);
     
     // collect the unique supers of a pack of states into a type_list (skips void).
     template<typename Acc, typename... Ss>

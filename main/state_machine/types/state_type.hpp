@@ -9,7 +9,19 @@ namespace train {
         { t.on_enter() } -> std::same_as<void>;
         { t.on_exit() }  -> std::same_as<void>;
     };
+
+    // optional update callback
+    template<typename State>
+    concept has_update = state_type<State> && requires (State& t) {
+        { t.update() } -> std::same_as<void>;
+    };
      
+    template<typename State>
+    inline constexpr bool has_update_v = has_update<State>;
+     
+    template<typename State>
+    concept declares_update = requires (State& t) { t.update(); };
+    
     // a state can optionally declare a parent with "using super = ParentState;"
     template<typename State>
     concept has_super = state_type<State> && requires {

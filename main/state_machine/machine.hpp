@@ -17,11 +17,13 @@ namespace train {
         );
     
         static constexpr bool has_context = !std::is_void_v<Context>;
+        static constexpr bool needs_update = any_update_v<States>;
         using context_type  = std::remove_reference_t<Context>;
         using context_ref    = std::add_lvalue_reference_t<context_type>;
         using stored_context = std::conditional_t<has_context, Context, no_context>;
         using state_variant = to_variant_t<States>;
         using super_variant = to_variant_t<supers_of_t<States>>;
+        using transition_cb = void(*)(void*);
     
     public:
         machine() requires (!has_context) {}
@@ -41,6 +43,11 @@ namespace train {
         machine& operator=(machine&&) = default;
     
     public:
+        void on_transition_cb(transition_cb cb, void* args) {
+            m_callback = cb;
+            m_callback_arg = args;
+        }
+        
         template<typename State, typename... Args> requires (contains_v<States, State>)
         void transition_to(Args... args) {
             using new_super = super_of_t<State>;
@@ -66,8 +73,19 @@ namespace train {
             // switch to the new state
             emplace_into<State>(m_state, std::forward<Args>(args)...);
             visit_current(m_state, [](auto& s) { s.on_enter(); });  
+
+            if (m_callback != nullptr) {
+                m_callback(m_callback_arg);
+            }
         }
-    
+
+        void update() {
+            if constexpr (needs_update) {
+                visit_current(m_super, [](auto& s) { call_update(s); });
+                visit_current(m_state, [](auto& s) { call_update(s); });
+            }
+        }
+
         bool has_state() const { return m_state.index() != 0; }
     
         template<typename State> requires (contains_v<States, State>)
@@ -96,6 +114,11 @@ namespace train {
         }
     
     private:
+        template<typename State>
+            static void call_update(State& s) {
+                if constexpr (has_update_v<State>) s.update();
+            }
+        
         template<typename State, typename Variant, typename... Args>
         constexpr void emplace_into(Variant& v, Args&&... args) {
             // tried in this order (first match wins):
@@ -141,5 +164,7 @@ namespace train {
         [[no_unique_address]] stored_context m_ctx; 
         state_variant m_state{}; // starts as std::monostate
         super_variant m_super{}; 
+        transition_cb m_callback = nullptr;
+        void* m_callback_arg = nullptr;
     };
 }
