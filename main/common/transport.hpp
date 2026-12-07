@@ -96,7 +96,7 @@ namespace train {
                 return false;
             }
 
-            const auto payload = m_registry.create_message(message);
+            constexpr auto payload = m_registry.create_message(message);
             if (!payload.has_value()) {
                 ESP_LOGW(c_tag, "failed to create message");
 
@@ -118,8 +118,8 @@ namespace train {
         }
 
         template<message_type Message, auto Fn>
-        void on_receive_message() {
-            m_registry.register_callback<Message, Fn>();
+        void on_receive_message(void* args) {
+            m_registry.register_callback<Message, Fn>(args);
         }
         
     private:

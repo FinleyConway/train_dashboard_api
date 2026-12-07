@@ -3,6 +3,7 @@
 #include <esp_log.h>
 #include <esp_now.h>
 
+#include "common/messages/messages/discover.hpp"
 #include "common/transport.hpp"
 #include "state_machine/machine_context.hpp"
 
@@ -31,6 +32,8 @@ namespace train {
                 // maybe transition to a error state?
             }
 
+            // expecting to receive a acknowledge message
+            m_transport.on_receive_message<acknowledge, &discovery_state::on_acknowledged>(this);
             
             // maybe have transport allow to have continuous messages
             // handled inside class?
@@ -40,6 +43,21 @@ namespace train {
             m_transport.stop();
         }
 
+    private:
+        static void on_acknowledged(acknowledge, void* args) {
+            auto& self = *static_cast<discovery_state*>(args);
+
+            // send acknowledge to hub for confirmation
+            if (self.m_transport.send_message(*self.m_broadcast, acknowledge{})) {
+                return;
+            }
+
+            // transition state
+            // this might cause issues since i would clean up esp now inside its own callback???
+            // maybe provide an task for states that can be used?
+            // maybe put to sleep if not used etc
+        } 
+        
     private:
         static constexpr const char* c_tag = "discovery";
         
