@@ -22,12 +22,13 @@ namespace train {
             m_transport.start();
 
             // create a broadcast peer to find hub
-            m_broadcast = m_transport.add_peer(peer::broadcast_mac);
-            if (!m_broadcast.has_value()) {
+            auto broadcast = m_transport.add_peer(peer::broadcast_mac);
+            if (!broadcast.has_value()) {
                 ESP_LOGE(c_tag, "failed to register broadcast peer");
 
                 // maybe transition to a error state?
             }
+            m_broadcast = broadcast.value();
 
             // expecting to receive a acknowledge message
             m_transport.on_receive_message<acknowledge, &discovery_state::on_acknowledged>(this);
@@ -35,13 +36,13 @@ namespace train {
 
         void update() {
             if (m_acknowledged) {
-                if (m_transport.send_message<acknowledge>(*m_broadcast, {})) {
+                if (m_transport.send_message<acknowledge>(m_broadcast, {})) {
                     ESP_LOGI(c_tag, "found hub");
                     // transition state
                 }
             }
             else {
-                if (!m_transport.send_message<discover>(*m_broadcast, {})) {
+                if (!m_transport.send_message<discover>(m_broadcast, {})) {
                     ESP_LOGW(c_tag, "failing to send discover message");
                 }
                 else {
@@ -57,7 +58,7 @@ namespace train {
         }
 
     private:
-        static void on_acknowledged(acknowledge, void* args) {
+        static void on_acknowledged(acknowledge, void* args, const esp_now_recv_info& info) {
             auto& self = *static_cast<discovery_state*>(args);
             self.m_acknowledged = true;
         } 
@@ -70,7 +71,7 @@ namespace train {
         machine_contxt& m_ctx;
 
         transport m_transport;
-        std::optional<peer> m_broadcast;
+        peer m_broadcast;
         bool m_acknowledged = false;
     };
 }
