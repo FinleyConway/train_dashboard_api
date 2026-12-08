@@ -20,7 +20,7 @@
 namespace train {
     class transport {
     private:
-        using registry = message_registry<messages>;
+        using registry = message_registry<const esp_now_recv_info&, messages>;
 
         struct message_request {
             mac_addr mac{};
@@ -176,10 +176,10 @@ namespace train {
                 ESP_LOGW(c_tag, "recieved a message with an invalid id!");
                 return;
             }
-
+            
             // dispatch message
             // issue with this is message callback must be short as this is within the wifi stack
-            if (!self->m_registry.dispatch(*id, payload)) {
+            if (!self->m_registry.dispatch(*id, payload, *info)) {
                 ESP_LOGW(
                     c_tag,
                     "failed to dispatch message, either recieved bad message or callback is not registered!"

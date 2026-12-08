@@ -19,11 +19,11 @@ namespace train {
     template<typename List> concept is_message_list = is_message_list_t<List>::value;
 
     // make it so message_registry can provide a list of messages
-    template<is_message_list List>
+    template<typename Meta, is_message_list List>
     class message_registry;
 
-    template<message_type... Messages>
-    class message_registry<message_list<Messages...>> {
+    template<typename Meta, message_type... Messages>
+    class message_registry<Meta, message_list<Messages...>> {
     public:
         using list = message_list<Messages...>;
         using payload = std::array<uint8_t, list::max_payload()>;
@@ -64,7 +64,7 @@ namespace train {
             return std::nullopt;
         }
 
-        bool dispatch(message_id id, payload_view payload) const {
+        bool dispatch(message_id id, payload_view payload, Meta meta) const {
             if (id >= m_callbacks.size()) return false;
 
             const auto& callback = m_callbacks[id];
@@ -75,7 +75,8 @@ namespace train {
 
             callback.invoke(
                 payload_view { payload.data() + sizeof(message_id), callback.size },
-                callback.ctx
+                callback.ctx,
+                meta
             );
 
             return true;
@@ -88,9 +89,9 @@ namespace train {
             auto& callback = m_callbacks[list::template index<Message>()];
             callback.size = list::template payload_size_of<Message>();
             callback.ctx = args;
-            callback.invoke = [](payload_view view, void* ctx) {
+            callback.invoke = [](payload_view view, void* ctx, Meta meta) {
                 if (auto msg = deserialise_message<Message>(reader(view))) {
-                    Fn(*msg, ctx);
+                    Fn(*msg, ctx, meta);
                 }
             };
         }
@@ -125,7 +126,7 @@ namespace train {
 
     private:
         struct callback {
-            void (*invoke)(payload_view, void*) = nullptr;
+            void (*invoke)(payload_view, void*, Meta) = nullptr;
             void* ctx = nullptr;
             size_t size = 0;
         };
