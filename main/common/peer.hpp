@@ -12,6 +12,9 @@ namespace train {
     
     class peer {
     public:
+        peer() = default;
+        
+    public:
         static constexpr mac_addr broadcast_mac = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
         
         const mac_addr& mac() const { return m_mac; }
