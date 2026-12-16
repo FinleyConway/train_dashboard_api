@@ -19,33 +19,43 @@ namespace train {
 
     public:
         void on_enter() {
+            m_queue = xQueueCreate(20, sizeof(mac_addr));
+            
             // start wifi and esp now
             m_ctx.wifi.init({ .mode = wifi_mode::esp_now });
-            m_transport.start();
 
             // expecting to receive a acknowledge message
             m_transport.on_receive_message<discover, &acknowledge_state::on_acknowledged>(this);
+            m_transport.start();
         }
 
         void update() {
+            ESP_LOGI(c_tag, "waiting for new trains...");
+
             mac_addr mac;
-            
-            if (xQueueReceive(m_queue, &mac, portMAX_DELAY)) {
-                auto peer = m_transport.add_peer(mac);
-                if (!peer.has_value()) {
-                    return;
-                }
-                
-                m_transport.send_message(*peer, acknowledge{});
+            xQueueReceive(m_queue, &mac, portMAX_DELAY);
+
+            ESP_LOGI(c_tag, "found a new train");
+            auto peer = m_transport.add_peer(mac);
+            if (!peer.has_value()) {
+                ESP_LOGW(c_tag, "failed to create peer");
+                return;
             }
+
+            ESP_LOGI(c_tag, "sending ackowledge");
+            
+            m_transport.send_message(*peer, acknowledge{});
         }
         
         void on_exit() {
             m_transport.stop();
+
+            vQueueDelete(m_queue);
+            m_queue = nullptr;
         }
 
     private:
-        static void on_acknowledged(acknowledge, void* args, const esp_now_recv_info& info) {
+        static void on_acknowledged(discover, void* args, const esp_now_recv_info& info) {
             auto& self = *static_cast<acknowledge_state*>(args);
 
             mac_addr src_address;

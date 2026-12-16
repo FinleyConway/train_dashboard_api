@@ -150,6 +150,9 @@ namespace train {
                     ESP_LOGW(c_tag, "timed out waiting for send callback");
                 }
 
+                // remove peer
+                esp_now_del_peer(request.mac.data());
+                
                 // small random gap to reduce radio congestion
                 vTaskDelay(pdMS_TO_TICKS(esp_random() % c_max_jitter_ms));
             }
