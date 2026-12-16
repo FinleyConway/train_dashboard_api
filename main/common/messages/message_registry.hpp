@@ -27,7 +27,7 @@ namespace train {
     public:
         using list = message_list<Messages...>;
         using payload = std::array<uint8_t, list::max_payload()>;
-        using payload_view = std::span<const uint8_t, list::max_payload()>;
+        using payload_view = std::span<const uint8_t>;
 
         static_assert(list::max_payload() + 1 <= ESP_NOW_MAX_DATA_LEN, "message too large for ESP-NOW");
         
@@ -120,7 +120,7 @@ namespace train {
                 return Message::deserialise(r);
             }
             else {
-                return r.error() ? std::nullopt : std::optional<Message>{};
+                return r.error() ? std::nullopt : std::make_optional<Message>();
             }
         }
 
