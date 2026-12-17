@@ -1,0 +1,18 @@
+#pragma once
+
+#include <memory>
+
+#include <freertos/FreeRTOS.h>
+
+namespace train::helper {
+    struct rtos_deleter {
+        void operator()(QueueDefinition* h) const noexcept { vQueueDelete(h); }
+    };
+
+    // works for queues and semaphores, both are QueueDefinition*
+    using rtos_handle = std::unique_ptr<QueueDefinition, rtos_deleter>;
+
+    inline rtos_handle wrap(QueueHandle_t h) noexcept {
+        return rtos_handle{ h };
+    }
+}
