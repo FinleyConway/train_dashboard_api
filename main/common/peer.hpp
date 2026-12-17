@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <algorithm>
 
 #include <esp_now.h>
 
@@ -13,6 +14,10 @@ namespace train {
         peer() = default;
 
         explicit peer(const mac_addr& mac) : m_mac(mac) {}
+
+        explicit peer(const uint8_t* mac) {
+            std::copy_n(mac, m_mac.size(), m_mac.begin());
+        }
 
     public:
         static constexpr peer broadcaster() {

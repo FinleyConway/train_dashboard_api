@@ -20,7 +20,7 @@ namespace train {
 
     public:
         void on_enter() {
-            m_queue = utils::unwrap_or_abort(event_queue<mac_addr>::create(20));
+            m_queue = utils::unwrap_or_abort(event_queue<peer>::create(20));
             
             // start wifi and esp now
             m_ctx.wifi.init({ .mode = wifi_mode::esp_now });
@@ -34,14 +34,12 @@ namespace train {
         void update() {
             ESP_LOGI(c_tag, "waiting for new trains...");
 
-            mac_addr mac;
-            m_queue.receive(mac, portMAX_DELAY);
+            peer incoming_peer;
+            m_queue.receive(incoming_peer, portMAX_DELAY);
 
-            const auto found_peer = peer(mac);
-            
             ESP_LOGI(c_tag, "sending ackowledge");
             
-            m_transport.send_message(found_peer, acknowledge{});
+            m_transport.send_message(incoming_peer, acknowledge{});
         }
         
         void on_exit() {
@@ -51,11 +49,7 @@ namespace train {
     private:
         static void on_discover(discover, void* args, const esp_now_recv_info& info) {
             auto& self = *static_cast<acknowledge_state*>(args);
-
-            mac_addr src_address;
-            std::copy_n(info.src_addr, src_address.size(), src_address.begin());
-            
-            self.m_queue.send(src_address, 0);
+            self.m_queue.send(peer(info.src_addr), 0);
         } 
 
         static void on_acknowldege(acknowledge, void* args, const esp_now_recv_info& info) {
@@ -70,6 +64,6 @@ namespace train {
 
         transport m_transport;
         peer m_broadcast;
-        event_queue<mac_addr> m_queue;
+        event_queue<peer> m_queue;
     };
 }
