@@ -17,21 +17,12 @@ namespace train {
 
     public:
         void on_enter() {
-            // start wifi and esp now
+            // start wifi 
             m_ctx.wifi.init({ .mode = wifi_mode::esp_now });
-            m_transport.start();
 
-            // create a broadcast peer to find hub
-            auto broadcast = m_transport.add_peer(peer::broadcast_mac);
-            if (!broadcast.has_value()) {
-                ESP_LOGE(c_tag, "failed to register broadcast peer");
-
-                // maybe transition to a error state?
-            }
-            m_broadcast = broadcast.value();
-
-            // expecting to receive a acknowledge message
+            // create a broadcaster and start esp now
             m_transport.on_receive_message<acknowledge, &discovery_state::on_acknowledged>(this);
+            m_transport.start();
         }
 
         void update() {
@@ -71,7 +62,7 @@ namespace train {
         machine_contxt& m_ctx;
 
         transport m_transport;
-        peer m_broadcast;
+        peer m_broadcast = peer::broadcaster();
         bool m_acknowledged = false;
     };
 }

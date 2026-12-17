@@ -17,7 +17,7 @@ namespace train {
                 return std::unexpected(ESP_ERR_NO_MEM);
             }
 
-            return handle;
+            return semaphore{ std::move(handle) };
         }
         
         semaphore() = default;
