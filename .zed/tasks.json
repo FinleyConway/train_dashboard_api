@@ -1,7 +1,51 @@
 [
-  { "label": "idf: clean", "command": "idf.py fullclean", "hide": "on_success" },
-  { "label": "idf: build", "command": "idf.py build", "hide": "on_success" },
-  { "label": "idf: build & flash", "command": "idf.py build flash", "hide": "on_success" },
-  { "label": "idf: flash & monitor", "command": "idf.py flash monitor" },
-  { "label": "idf: menuconfig", "command": "idf.py menuconfig", "hide": "on_success" }
+  {
+    "label": "idf: clean train",
+    "command": "idf.py --preset train fullclean",
+    "hide": "on_success",
+  },
+  {
+    "label": "idf: clean hub",
+    "command": "idf.py --preset hub fullclean",
+    "hide": "on_success",
+  },
+
+  { "label": "idf: build train", "command": "idf.py --preset train build" },
+  { "label": "idf: build hub", "command": "idf.py --preset hub build" },
+
+  {
+    "label": "idf: build & flash train",
+    "command": "idf.py --preset train build flash",
+    "hide": "on_success",
+  },
+  {
+    "label": "idf: build & flash hub",
+    "command": "idf.py --preset hub build flash",
+    "hide": "on_success",
+  },
+
+  {
+    "label": "idf: flash & monitor train",
+    "command": "idf.py --preset train flash monitor",
+  },
+  {
+    "label": "idf: flash & monitor hub",
+    "command": "idf.py --preset hub flash monitor",
+  },
+
+  {
+    "label": "idf: menuconfig global",
+    "command": "idf.py -D SDKCONFIG_DEFAULTS=\"sdkconfig.defaults\" menuconfig",
+    "hide": "on_success",
+  },
+  {
+    "label": "idf: menuconfig train",
+    "command": "idf.py --preset train menuconfig",
+    "hide": "on_success",
+  },
+  {
+    "label": "idf: menuconfig hub",
+    "command": "idf.py --preset hub menuconfig",
+    "hide": "on_success",
+  },
 ]

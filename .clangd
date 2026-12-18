@@ -1,6 +1,13 @@
 CompileFlags:
   Remove: [-m*, -f*]
   BuiltinHeaders: QueryDriver
+  CompilationDatabase: build/train
+---
+# hub-only code uses the hub build
+If:
+  PathMatch: .*/components/hub_app/.*
+CompileFlags:
+  CompilationDatabase: build/hub
 Diagnostics:
   Suppress:
     - attribute_not_type_attr

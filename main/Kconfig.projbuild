@@ -1,0 +1,12 @@
+menu "Train project"
+    choice DEVICE_ROLE
+        prompt "Device role"
+        default DEVICE_ROLE_TRAIN
+
+        config DEVICE_ROLE_TRAIN
+            bool "Train"
+
+        config DEVICE_ROLE_HUB
+            bool "Hub"
+    endchoice
+endmenu

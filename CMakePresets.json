@@ -1,0 +1,25 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "train",
+      "generator": "Ninja",
+      "binaryDir": "build/train",
+      "cacheVariables": {
+        "IDF_TARGET": "esp32",
+        "SDKCONFIG": "build/train/sdkconfig",
+        "SDKCONFIG_DEFAULTS": "sdkconfig.defaults;sdkconfig.defaults.train"
+      }
+    },
+    {
+      "name": "hub",
+      "generator": "Ninja",
+      "binaryDir": "build/hub",
+      "cacheVariables": {
+        "IDF_TARGET": "esp32",
+        "SDKCONFIG": "build/hub/sdkconfig",
+        "SDKCONFIG_DEFAULTS": "sdkconfig.defaults;sdkconfig.defaults.hub"
+      }
+    }
+  ]
+}
