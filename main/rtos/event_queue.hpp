@@ -5,9 +5,8 @@
 
 #include <esp_err.h>
 #include <esp_log.h>
-#include <freertos/FreeRTOS.h>
 
-#include "rtos/wrap.hpp"    
+#include "rtos/wrapper.hpp"    
 
 namespace train {
     template<typename QueueItem>
@@ -16,7 +15,7 @@ namespace train {
         
     public:
         static std::expected<event_queue, esp_err_t> create(size_t size) {
-            auto handle = helper::wrap(xQueueCreate(size, sizeof(QueueItem)));
+            auto handle = helper::create_handle(xQueueCreate(size, sizeof(QueueItem)));
             if (handle == nullptr) {
                 return std::unexpected(ESP_ERR_NO_MEM);
             }

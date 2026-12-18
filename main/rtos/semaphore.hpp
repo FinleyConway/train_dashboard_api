@@ -4,15 +4,14 @@
 
 #include <esp_err.h>
 #include <esp_log.h>
-#include <freertos/FreeRTOS.h>
 
-#include "rtos/wrap.hpp"
+#include "rtos/wrapper.hpp"
 
 namespace train {
     class semaphore {
     public:
         static std::expected<semaphore, esp_err_t> create_binary() {
-            auto handle = helper::wrap(xSemaphoreCreateBinary());
+            auto handle = helper::create_handle(xSemaphoreCreateBinary());
             if (handle == nullptr) {
                 return std::unexpected(ESP_ERR_NO_MEM);
             }

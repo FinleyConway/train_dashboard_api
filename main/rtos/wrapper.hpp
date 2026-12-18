@@ -3,6 +3,8 @@
 #include <memory>
 
 #include <freertos/FreeRTOS.h>
+#include <freertos/queue.h>
+#include <freertos/semphr.h>
 
 namespace train::helper {
     struct rtos_deleter {
@@ -12,7 +14,7 @@ namespace train::helper {
     // works for queues and semaphores, both are QueueDefinition*
     using rtos_handle = std::unique_ptr<QueueDefinition, rtos_deleter>;
 
-    inline rtos_handle wrap(QueueHandle_t h) noexcept {
+    inline rtos_handle create_handle(QueueHandle_t h) noexcept {
         return rtos_handle{ h };
     }
 }
