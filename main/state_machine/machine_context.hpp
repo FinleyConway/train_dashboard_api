@@ -3,7 +3,7 @@
 #include "networking/wifi_manager.hpp"
 
 namespace train {
-    struct machine_contxt {
+    struct machine_context {
         wifi_manager wifi;
     };
 }

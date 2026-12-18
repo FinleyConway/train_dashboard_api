@@ -11,7 +11,7 @@
 namespace train {
     class discovery_state {
     public:
-        discovery_state(machine_contxt& ctx) :
+        discovery_state(machine_context& ctx) :
             //m_machine(machine),
             m_ctx(ctx)
         {
@@ -61,7 +61,7 @@ namespace train {
         static constexpr uint32_t c_poll_ms = 500;
         
         //train_machine& m_machine;
-        machine_contxt& m_ctx;
+        machine_context& m_ctx;
 
         transport m_transport;
         peer m_broadcast = peer::broadcaster();

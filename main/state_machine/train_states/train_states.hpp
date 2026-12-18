@@ -10,5 +10,5 @@ namespace train {
         discovery_state
     >;
 
-    using train_machine = machine<train_states, machine_contxt&>;
+    using train_machine = machine<train_states, machine_context&>;
 }

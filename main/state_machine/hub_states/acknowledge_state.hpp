@@ -13,7 +13,7 @@
 namespace train {
     class acknowledge_state {
     public:
-        acknowledge_state(machine_contxt& ctx) :
+        acknowledge_state(machine_context& ctx) :
             //m_machine(machine),
             m_ctx(ctx)
         {
@@ -61,7 +61,7 @@ namespace train {
         static constexpr const char* c_tag = "acknowledge";
         
         //train_machine& m_machine;
-        machine_contxt& m_ctx;
+        machine_context& m_ctx;
 
         transport m_transport;
         peer m_broadcast;

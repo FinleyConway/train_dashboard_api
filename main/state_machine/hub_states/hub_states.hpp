@@ -10,5 +10,5 @@ namespace train {
         acknowledge_state
     >;
 
-    using train_machine = machine<hub_states, machine_contxt&>;
+    using train_machine = machine<hub_states, machine_context&>;
 }
