@@ -8,7 +8,7 @@
       "cacheVariables": {
         "IDF_TARGET": "esp32",
         "SDKCONFIG": "build/train/sdkconfig",
-        "SDKCONFIG_DEFAULTS": "sdkconfig.defaults;sdkconfig.defaults.train"
+        "SDKCONFIG_DEFAULTS": "sdkconfig.defaults.train"
       }
     },
     {
@@ -18,7 +18,7 @@
       "cacheVariables": {
         "IDF_TARGET": "esp32",
         "SDKCONFIG": "build/hub/sdkconfig",
-        "SDKCONFIG_DEFAULTS": "sdkconfig.defaults;sdkconfig.defaults.hub"
+        "SDKCONFIG_DEFAULTS": "sdkconfig.defaults.hub"
       }
     }
   ]
