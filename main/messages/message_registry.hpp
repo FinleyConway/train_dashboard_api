@@ -8,9 +8,9 @@
 
 #include <esp_now.h> // annoying to include?
 
-#include "common/messages/serialiser/writer.hpp"
-#include "common/messages/serialiser/reader.hpp"
-#include "common/messages/types//registry_types.hpp"
+#include "messages/serialiser/writer.hpp"
+#include "messages/serialiser/reader.hpp"
+#include "messages/types/registry_types.hpp"
 
 namespace train {
     // check if message_list was given to message_registry

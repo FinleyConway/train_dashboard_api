@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <cstring>
 
-#include "common/messages/types/serialise_types.hpp"
+#include "messages/types/serialise_types.hpp"
 
 namespace train {
     class writer {

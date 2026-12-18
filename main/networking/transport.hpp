@@ -13,8 +13,8 @@
 #include <freertos/FreeRTOS.h>
 
 #include "networking/peer.hpp"
-#include "common/messages/messages.hpp"
-#include "common/messages/message_registry.hpp"
+#include "messages/messages.hpp"
+#include "messages/message_registry.hpp"
 #include "rtos/event_queue.hpp"
 #include "rtos/semaphore.hpp"
 #include "utils/unwrap.hpp"

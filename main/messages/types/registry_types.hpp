@@ -8,8 +8,8 @@
 #include <algorithm>
 #include <type_traits>
 
-#include "common/messages/serialiser/reader.hpp"
-#include "common/messages/serialiser/writer.hpp"
+#include "messages/serialiser/reader.hpp"
+#include "messages/serialiser/writer.hpp"
 
 namespace train {
     using message_id = uint8_t;

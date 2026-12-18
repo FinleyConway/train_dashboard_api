@@ -5,7 +5,8 @@
 #include "networking/peer.hpp"
 #include "networking/transport.hpp"
 #include "state_machine/machine_context.hpp"
-#include "common/messages/messages/discover.hpp"
+#include "messages/messages/discover.hpp"
+#include "messages/messages/acknowledge.hpp"
 
 namespace train {
     class discovery_state {

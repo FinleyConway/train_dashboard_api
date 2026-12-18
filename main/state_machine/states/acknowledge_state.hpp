@@ -6,7 +6,8 @@
 #include "networking/transport.hpp"
 #include "rtos/event_queue.hpp"
 #include "state_machine/machine_context.hpp"
-#include "common/messages/messages/discover.hpp"
+#include "messages/messages/discover.hpp"
+#include "messages/messages/acknowledge.hpp"
 #include "utils/unwrap.hpp"
 
 namespace train {
