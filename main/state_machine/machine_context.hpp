@@ -1,6 +1,6 @@
 #pragma once
 
-#include "wifi/wifi_manager.hpp"
+#include "networking/wifi_manager.hpp"
 
 namespace train {
     struct machine_contxt {

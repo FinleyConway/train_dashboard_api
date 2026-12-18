@@ -12,7 +12,7 @@
 #include <esp_random.h>
 #include <freertos/FreeRTOS.h>
 
-#include "common/peer.hpp"
+#include "networking/peer.hpp"
 #include "common/messages/messages.hpp"
 #include "common/messages/message_registry.hpp"
 #include "rtos/event_queue.hpp"

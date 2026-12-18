@@ -2,8 +2,8 @@
 
 #include <esp_log.h>
 
-#include "common/peer.hpp"
-#include "common/transport.hpp"
+#include "networking/peer.hpp"
+#include "networking/transport.hpp"
 #include "rtos/event_queue.hpp"
 #include "state_machine/machine_context.hpp"
 #include "common/messages/messages/discover.hpp"
