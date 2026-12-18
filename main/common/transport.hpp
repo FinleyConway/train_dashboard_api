@@ -173,7 +173,7 @@ namespace train {
         }
 
         static void on_receive(const esp_now_recv_info* info, const uint8_t* data, int length) {
-            transport* self = s_instance.load();
+            const transport* self = s_instance.load();
             
             if (self == nullptr || info == nullptr || data == nullptr || length <= 0) {
                 return;
@@ -186,6 +186,9 @@ namespace train {
                 return;
             }
 
+            // can fail if
+            // - dispatcher not registered
+            // - bad messager
             self->m_registry.dispatch(*id, payload, *info);
         }
 

@@ -26,8 +26,8 @@ namespace train {
         }
 
         void update() {
-            if (m_acknowledged) {
-                if (m_transport.send_message<acknowledge>(m_broadcast, {})) {
+            if (m_hub.is_valid()) {
+                if (m_transport.send_message<acknowledge>(m_hub, {})) {
                     ESP_LOGI(c_tag, "found hub");
                     // transition state
                 }
@@ -51,7 +51,7 @@ namespace train {
     private:
         static void on_acknowledged(acknowledge, void* args, const esp_now_recv_info& info) {
             auto& self = *static_cast<discovery_state*>(args);
-            self.m_acknowledged = true;
+            self.m_hub = peer(info.src_addr);
         } 
         
     private:
@@ -63,6 +63,6 @@ namespace train {
 
         transport m_transport;
         peer m_broadcast = peer::broadcaster();
-        bool m_acknowledged = false;
+        peer m_hub;
     };
 }
