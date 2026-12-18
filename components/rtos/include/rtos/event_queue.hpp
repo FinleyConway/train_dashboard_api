@@ -1,6 +1,6 @@
 #pragma once
 
-#include "rtos/wrapper.hpp"
+#include "wrapper.hpp"
 
 #include <cstddef>
 #include <esp_err.h>

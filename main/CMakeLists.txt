@@ -1,5 +1,1 @@
-idf_component_register(
-    SRCS "main.cpp"
-    PRIV_REQUIRES esp_wifi nvs_flash
-    INCLUDE_DIRS "."
-)
+idf_component_register(SRCS "main.cpp" INCLUDE_DIRS "." PRIV_REQUIRES app_train app_hub)

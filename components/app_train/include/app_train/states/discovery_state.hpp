@@ -1,17 +1,17 @@
 #pragma once
 
+#include "app_train/context.hpp"
 #include "messages/messages/acknowledge.hpp"
 #include "messages/messages/discover.hpp"
 #include "networking/peer.hpp"
 #include "networking/transport.hpp"
-#include "state_machine/machine_context.hpp"
 
 #include <esp_log.h>
 
 namespace train {
     class discovery_state {
     public:
-        discovery_state(machine_context& ctx) : // m_machine(machine),
+        discovery_state(context& ctx) : // m_machine(machine),
             m_ctx(ctx) {}
 
     public:
@@ -56,7 +56,7 @@ namespace train {
         static constexpr uint32_t c_poll_ms = 500;
 
         // train_machine& m_machine;
-        machine_context& m_ctx;
+        context& m_ctx;
 
         transport m_transport;
         peer m_broadcast = peer::broadcaster();
