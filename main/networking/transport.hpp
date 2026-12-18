@@ -182,17 +182,10 @@ namespace train {
                 return;
             }
 
-            const registry::payload_view payload{ data, static_cast<size_t>(length) };
-            const std::optional<message_id> id = self->m_registry.get_message_id(payload);
-            if (!id.has_value()) {
-                ESP_LOGW(c_tag, "received a message with an invalid id");
-                return;
-            }
-
             // can fail if
             // - dispatcher not registered
             // - bad messager
-            self->m_registry.dispatch(*id, payload, *info);
+            self->m_registry.dispatch({ data, static_cast<size_t>(length) }, *info);
         }
 
     private:

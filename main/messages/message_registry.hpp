@@ -55,29 +55,19 @@ namespace train {
             return std::nullopt;
         }
 
-        static constexpr std::optional<message_id> get_message_id(payload_view payload) {
-            reader reader(payload);
-            auto id = reader.read<message_id>();
-
-            if (!reader.error()) {
-                return id;
+        bool dispatch(payload_view payload, Meta meta) const {
+            const std::optional<message_id> id = get_message_id(payload);
+            if (!id.has_value()) {
+                return false; // no message id
+            }
+            if (*id >= m_callbacks.size()) {
+                return false; // invalid message id
             }
 
-            return std::nullopt;
-        }
-
-        bool dispatch(message_id id, payload_view payload, Meta meta) const {
-            if (id >= m_callbacks.size()) {
-                return false;
-            }
-
-            const auto& callback = m_callbacks[id];
+            const auto& callback = m_callbacks[*id];
 
             if (callback.invoke == nullptr) {
                 return false; // nothing to call
-            }
-            if (payload.size() < sizeof(message_id)) {
-                return false; // no message id
             }
             if (payload.size() - sizeof(message_id) != callback.size) {
                 return false; // byte mismatch
@@ -102,14 +92,18 @@ namespace train {
             };
         }
 
-        template<message_type Message>
-        static constexpr size_t packet_size() {
-            static_assert(list::template contains<Message>(), "message not inside list");
+    private:
+        static constexpr std::optional<message_id> get_message_id(payload_view payload) {
+            reader reader(payload);
+            auto id = reader.read<message_id>();
 
-            return sizeof(message_id) + list::template payload_size_of<Message>();
+            if (!reader.error()) {
+                return id;
+            }
+
+            return std::nullopt;
         }
 
-    private:
         template<message_type Message>
         static constexpr bool serialise_message(writer w, const Message& m) {
             if constexpr (serialisable_message<Message>) {
