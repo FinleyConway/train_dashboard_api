@@ -1,10 +1,9 @@
 #pragma once
 
-#include <memory>
-
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
 #include <freertos/semphr.h>
+#include <memory>
 
 namespace train::helper {
     struct rtos_deleter {
@@ -17,4 +16,4 @@ namespace train::helper {
     inline rtos_handle create_handle(QueueHandle_t h) noexcept {
         return rtos_handle{ h };
     }
-}
+} // namespace train::helper

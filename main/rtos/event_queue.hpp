@@ -1,18 +1,17 @@
 #pragma once
 
-#include <cstddef>
-#include <expected>
+#include "rtos/wrapper.hpp"
 
+#include <cstddef>
 #include <esp_err.h>
 #include <esp_log.h>
-
-#include "rtos/wrapper.hpp"    
+#include <expected>
 
 namespace train {
     template<typename QueueItem>
     class event_queue {
         static_assert(std::is_trivially_copyable_v<QueueItem>);
-        
+
     public:
         static std::expected<event_queue, esp_err_t> create(size_t size) {
             auto handle = helper::create_handle(xQueueCreate(size, sizeof(QueueItem)));
@@ -24,7 +23,7 @@ namespace train {
         }
 
         event_queue() = default;
-        
+
         event_queue(const event_queue&) = delete;
         event_queue& operator=(const event_queue&) = delete;
 
@@ -38,7 +37,7 @@ namespace train {
 
                 return false;
             }
-            
+
             return xQueueSend(m_handle.get(), &item, block_ticks) == pdPASS;
         }
 
@@ -48,21 +47,19 @@ namespace train {
 
                 return false;
             }
-            
+
             return xQueueReceive(m_handle.get(), &out, timeout_ticks) == pdPASS;
         }
 
-        bool valid() const { 
-            return m_handle != nullptr; 
-        }
-        
+        bool valid() const { return m_handle != nullptr; }
+
     private:
-        explicit event_queue(helper::rtos_handle handle) : m_handle(std::move(handle)) {
-        }
-        
+        explicit event_queue(helper::rtos_handle handle) :
+            m_handle(std::move(handle)) {}
+
     private:
         static constexpr const char* c_tag = "event_queue";
-            
+
         helper::rtos_handle m_handle = nullptr;
     };
-}
+} // namespace train

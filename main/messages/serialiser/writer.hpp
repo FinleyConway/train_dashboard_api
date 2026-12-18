@@ -1,15 +1,16 @@
 #pragma once
 
-#include <span>
+#include "messages/types/serialise_types.hpp"
+
 #include <cstdint>
 #include <cstring>
-
-#include "messages/types/serialise_types.hpp"
+#include <span>
 
 namespace train {
     class writer {
     public:
-        explicit writer(std::span<uint8_t> data) : m_data(data) {}
+        explicit writer(std::span<uint8_t> data) :
+            m_data(data) {}
 
     public:
         template<primitive_type T>
@@ -26,12 +27,10 @@ namespace train {
             m_data = m_data.subspan(sizeof(T));
         }
 
-        bool error() const {
-            return !m_ok || !m_data.empty();
-        }
+        bool error() const { return !m_ok || !m_data.empty(); }
 
     private:
         std::span<uint8_t> m_data;
         bool m_ok = true;
     };
-}
+} // namespace train

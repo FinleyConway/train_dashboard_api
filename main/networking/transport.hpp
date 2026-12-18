@@ -1,23 +1,22 @@
 #pragma once
 
-#include <atomic>
-#include <cstdint>
-#include <cstring>
-#include <optional>
-
-#include <esp_err.h>
-#include <esp_log.h>
-#include <esp_now.h>
-#include <esp_mac.h>
-#include <esp_random.h>
-#include <freertos/FreeRTOS.h>
-
-#include "networking/peer.hpp"
-#include "messages/messages.hpp"
 #include "messages/message_registry.hpp"
+#include "messages/messages.hpp"
+#include "networking/peer.hpp"
 #include "rtos/event_queue.hpp"
 #include "rtos/semaphore.hpp"
 #include "utils/unwrap.hpp"
+
+#include <atomic>
+#include <cstdint>
+#include <cstring>
+#include <esp_err.h>
+#include <esp_log.h>
+#include <esp_mac.h>
+#include <esp_now.h>
+#include <esp_random.h>
+#include <freertos/FreeRTOS.h>
+#include <optional>
 
 namespace train {
     class transport {
@@ -35,28 +34,28 @@ namespace train {
 
         transport(const transport&) = delete;
         transport& operator=(const transport&) = delete;
-        
+
     public:
         void start() {
             if (m_running.load()) {
                 ESP_LOGW(c_tag, "already started");
                 return;
             }
-            
+
             ESP_LOGI(c_tag, "starting");
 
             m_queue = utils::unwrap_or_abort(event_queue<message_request>::create(c_queue_length));
             m_send_done = utils::unwrap_or_abort(semaphore::create_binary());
             m_done = utils::unwrap_or_abort(semaphore::create_binary());
-            
+
             s_instance.store(this);
-            
+
             ESP_ERROR_CHECK(esp_now_init());
             ESP_ERROR_CHECK(esp_now_register_send_cb(transport::on_sent));
             ESP_ERROR_CHECK(esp_now_register_recv_cb(transport::on_receive));
 
             m_running.store(true);
-            
+
             xTaskCreate(&transport::task_entry, c_tag, 4096, this, 3, &m_handle);
         }
 
@@ -83,7 +82,7 @@ namespace train {
             }
 
             const message_request request{ .mac = p.mac(), .payload = *payload };
-            
+
             if (!m_queue.send(request, 0)) {
                 ESP_LOGW(c_tag, "send queue is null or full, message dropped");
                 return false;
@@ -110,7 +109,7 @@ namespace train {
                 }
 
                 send(request);
-                
+
                 // small random gap to reduce radio congestion
                 vTaskDelay(pdMS_TO_TICKS(esp_random() % c_max_jitter_ms));
             }
@@ -124,7 +123,9 @@ namespace train {
             m_send_done.take(0);
 
             // create peer to send message to
-            if (!try_create_peer(request.mac)) return;
+            if (!try_create_peer(request.mac)) {
+                return;
+            }
 
             const auto& payload = request.payload;
             const esp_err_t err = esp_now_send(request.mac.data(), payload.data(), payload.size());
@@ -140,13 +141,13 @@ namespace train {
 
             remove_peer(request.mac);
         }
-        
+
         bool try_create_peer(const mac_addr& mac) {
             esp_now_peer_info_t info{};
             std::memcpy(info.peer_addr, mac.data(), mac.size());
-            info.channel = 0;          // use default channel
-            info.ifidx = WIFI_IF_STA;  // send/recv over wifi
-            info.encrypt = false;      // dont need peer encryption
+            info.channel = 0;         // use default channel
+            info.ifidx = WIFI_IF_STA; // send/recv over wifi
+            info.encrypt = false;     // dont need peer encryption
 
             const esp_err_t err = esp_now_add_peer(&info);
             if (err != ESP_OK) {
@@ -164,17 +165,19 @@ namespace train {
                 ESP_LOGW(c_tag, "remove peer failed: %s", esp_err_to_name(err));
             }
         }
-        
+
         static void on_sent(const wifi_tx_info_t* info, esp_now_send_status_t status) {
             transport* self = s_instance.load();
-            if (self == nullptr) return;
+            if (self == nullptr) {
+                return;
+            }
 
             self->m_send_done.give();
         }
 
         static void on_receive(const esp_now_recv_info* info, const uint8_t* data, int length) {
             const transport* self = s_instance.load();
-            
+
             if (self == nullptr || info == nullptr || data == nullptr || length <= 0) {
                 return;
             }
@@ -208,4 +211,4 @@ namespace train {
 
         inline static std::atomic<transport*> s_instance = nullptr;
     };
-}
+} // namespace train

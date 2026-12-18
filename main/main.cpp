@@ -1,7 +1,7 @@
 #include "state_machine/train_states.hpp"
 
 static train::machine_contxt g_context;
-static train::train_machine g_machine { g_context };
+static train::train_machine g_machine{ g_context };
 static TaskHandle_t g_task;
 
 static void on_transition() {

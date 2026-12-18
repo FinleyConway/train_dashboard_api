@@ -1,22 +1,24 @@
 #pragma once
 
-#include <span>
+#include "messages/serialiser/reader.hpp"
+#include "messages/serialiser/writer.hpp"
+#include "messages/types/registry_types.hpp"
+
 #include <array>
 #include <cstdint>
 #include <cstring>
-#include <optional>
-
 #include <esp_now.h> // annoying to include?
-
-#include "messages/serialiser/writer.hpp"
-#include "messages/serialiser/reader.hpp"
-#include "messages/types/registry_types.hpp"
+#include <optional>
+#include <span>
 
 namespace train {
     // check if message_list was given to message_registry
-    template<typename> struct is_message_list_t : std::false_type {};
-    template<typename... Messages> struct is_message_list_t<message_list<Messages...>> : std::true_type {};
-    template<typename List> concept is_message_list = is_message_list_t<List>::value;
+    template<typename>
+    struct is_message_list_t : std::false_type {};
+    template<typename... Messages>
+    struct is_message_list_t<message_list<Messages...>> : std::true_type {};
+    template<typename List>
+    concept is_message_list = is_message_list_t<List>::value;
 
     // make it so message_registry can provide a list of messages
     template<typename Meta, is_message_list List>
@@ -30,7 +32,7 @@ namespace train {
         using payload_view = std::span<const uint8_t>;
 
         static_assert(list::max_payload() + 1 <= ESP_NOW_MAX_DATA_LEN, "message too large for ESP-NOW");
-        
+
     public:
         template<message_type Message>
         static constexpr std::optional<payload> create_message(const Message& message) {
@@ -60,28 +62,32 @@ namespace train {
             if (!reader.error()) {
                 return id;
             }
-            
+
             return std::nullopt;
         }
 
         bool dispatch(message_id id, payload_view payload, Meta meta) const {
-            if (id >= m_callbacks.size()) return false;
+            if (id >= m_callbacks.size()) {
+                return false;
+            }
 
             const auto& callback = m_callbacks[id];
 
-            if (callback.invoke == nullptr) return false; // nothing to call
-            if (payload.size() < sizeof(message_id)) return false; // no message id
-            if (payload.size() - sizeof(message_id) != callback.size) return false; // byte mismatch
+            if (callback.invoke == nullptr) {
+                return false; // nothing to call
+            }
+            if (payload.size() < sizeof(message_id)) {
+                return false; // no message id
+            }
+            if (payload.size() - sizeof(message_id) != callback.size) {
+                return false; // byte mismatch
+            }
 
-            callback.invoke(
-                payload_view { payload.data() + sizeof(message_id), callback.size },
-                callback.ctx,
-                meta
-            );
+            callback.invoke(payload_view{ payload.data() + sizeof(message_id), callback.size }, callback.ctx, meta);
 
             return true;
         }
-        
+
         template<message_type Message, auto Fn>
         void register_callback(void* args = nullptr) {
             static_assert(list::template contains<Message>(), "message not inside list");
@@ -95,7 +101,7 @@ namespace train {
                 }
             };
         }
-        
+
         template<message_type Message>
         static constexpr size_t packet_size() {
             static_assert(list::template contains<Message>(), "message not inside list");
@@ -110,7 +116,7 @@ namespace train {
                 return Message::serialise(w, m);
             }
             else {
-                return !w.error();   // nothing to write
+                return !w.error(); // nothing to write
             }
         }
 
@@ -130,8 +136,8 @@ namespace train {
             void* ctx = nullptr;
             size_t size = 0;
         };
-        
+
     private:
         std::array<callback, list::size> m_callbacks;
     };
-}
+} // namespace train

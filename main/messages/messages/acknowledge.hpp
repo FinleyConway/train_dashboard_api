@@ -2,4 +2,4 @@
 
 namespace train {
     struct acknowledge {};
-}
+} // namespace train

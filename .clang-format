@@ -1,0 +1,48 @@
+BasedOnStyle: LLVM
+Language: Cpp
+Standard: c++20
+
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 120
+
+NamespaceIndentation: All
+AccessModifierOffset: -4
+EmptyLineBeforeAccessModifier: Always
+
+PointerAlignment: Left
+ReferenceAlignment: Left
+
+InsertBraces: true
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterClass: false
+  AfterFunction: false
+  AfterNamespace: false
+  AfterStruct: false
+  BeforeElse: true
+  BeforeCatch: true
+  SplitEmptyFunction: true
+
+AlignAfterOpenBracket: BlockIndent
+BinPackArguments: false
+BinPackParameters: false
+
+BreakTemplateDeclarations: Yes
+SpaceAfterTemplateKeyword: false
+IndentRequiresClause: false
+RequiresClausePosition: OwnLine
+
+BreakConstructorInitializers: AfterColon
+PackConstructorInitializers: Never
+
+Cpp11BracedListStyle: false
+SpaceBeforeCpp11BracedList: false
+
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+
+IncludeBlocks: Regroup
+SortIncludes: CaseSensitive

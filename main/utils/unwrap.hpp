@@ -1,7 +1,7 @@
 #pragma once
 
-#include <utility>
 #include <esp_err.h>
+#include <utility>
 
 namespace train::utils {
     template<typename Result>
@@ -9,4 +9,4 @@ namespace train::utils {
         ESP_ERROR_CHECK(result.has_value() ? ESP_OK : result.error());
         return std::move(*result);
     }
-}
+} // namespace train::utils

@@ -6,4 +6,4 @@ namespace train {
     struct machine_context {
         wifi_manager wifi;
     };
-}
+} // namespace train
