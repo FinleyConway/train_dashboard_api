@@ -4,20 +4,20 @@
     {
       "name": "train",
       "generator": "Ninja",
-      "binaryDir": "build/train",
+      "binaryDir": "build",
       "cacheVariables": {
         "IDF_TARGET": "esp32",
-        "SDKCONFIG": "build/train/sdkconfig",
+        "SDKCONFIG": "build/sdkconfig",
         "SDKCONFIG_DEFAULTS": "sdkconfig.defaults.train"
       }
     },
     {
       "name": "hub",
       "generator": "Ninja",
-      "binaryDir": "build/hub",
+      "binaryDir": "build",
       "cacheVariables": {
         "IDF_TARGET": "esp32",
-        "SDKCONFIG": "build/hub/sdkconfig",
+        "SDKCONFIG": "build/sdkconfig",
         "SDKCONFIG_DEFAULTS": "sdkconfig.defaults.hub"
       }
     }

@@ -4,7 +4,7 @@
       "binary": {
         "path": "~/.espressif/tools/esp-clangd/esp-21.1.3_20260408/esp-clangd/bin/clangd",
         "arguments": [
-          "--query-driver=**",
+          "--query-driver=**"
         ]
       }
     }

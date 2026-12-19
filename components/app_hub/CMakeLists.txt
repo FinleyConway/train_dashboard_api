@@ -1,4 +1,5 @@
 idf_component_register(
+    SRCS "hub_devices.cpp"
     INCLUDE_DIRS
         "include"
         "include/app_hub"

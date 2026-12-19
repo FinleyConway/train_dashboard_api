@@ -1,11 +1,11 @@
 #pragma once
 
+#include "app_hub/context.hpp"
 #include "messages/messages/acknowledge.hpp"
 #include "messages/messages/discover.hpp"
 #include "networking/peer.hpp"
 #include "networking/transport.hpp"
 #include "rtos/event_queue.hpp"
-#include "state_machine/machine_context.hpp"
 #include "utils/unwrap.hpp"
 
 #include <esp_log.h>
@@ -13,7 +13,7 @@
 namespace train {
     class acknowledge_state {
     public:
-        acknowledge_state(machine_context& ctx) :
+        acknowledge_state(context& ctx) :
             // m_machine(machine),
             m_ctx(ctx) {}
 
@@ -57,7 +57,7 @@ namespace train {
         static constexpr const char* c_tag = "acknowledge";
 
         // train_machine& m_machine;
-        machine_context& m_ctx;
+        context& m_ctx;
 
         transport m_transport;
         peer m_broadcast;
